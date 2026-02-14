@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💼 ビジネス・ベーシック編 AI英会話プロンプト</title>
+    <style>
+        body {
+            font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            margin: 0;
+        }
+        .container {
+            background-color: white;
+            width: 100%;
+            max-width: 700px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+        h1 {
+            text-align: center;
+            font-size: 22px;
+            color: #003366; /* ビジネス向けネイビーブルー */
+            margin-bottom: 25px;
+            border-bottom: 2px solid #f0f2f5;
+            padding-bottom: 15px;
+        }
+        .section-title {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 8px;
+            color: #444;
+            margin-top: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .section-title:first-of-type {
+            margin-top: 0;
+        }
+        select {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            background-color: #fff;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+        
+        textarea {
+            width: 100%;
+            padding: 12px;
+            font-size: 14px;
+            font-family: Consolas, Monaco, monospace;
+            border-radius: 8px;
+            resize: vertical;
+            box-sizing: border-box;
+            background-color: #fafafa;
+        }
+
+        /* 英語用（青系） */
+        #promptArea {
+            height: 300px; /* フレーズ数が多いので少し高さを確保 */
+            border: 2px solid #1a73e8;
+            background-color: #f8fbff;
+        }
+
+        /* 日本語用（緑系） */
+        #jpArea {
+            height: 180px;
+            border: 2px solid #4CAF50;
+            background-color: #f0fff4;
+        }
+
+        .btn-container {
+            text-align: right;
+            margin-top: 5px;
+            margin-bottom: 15px;
+        }
+        
+        button {
+            border: none;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        button:active {
+            transform: translateY(1px);
+        }
+
+        .btn-en { background-color: #1a73e8; }
+        .btn-en:hover { background-color: #155db1; }
+
+        .btn-jp { background-color: #4CAF50; }
+        .btn-jp:hover { background-color: #45a049; }
+
+        .note {
+            font-size: 12px;
+            color: #666;
+            margin-top: 20px;
+            background: #eee;
+            padding: 15px;
+            border-radius: 6px;
+            line-height: 1.6;
+        }
+
+        #toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 8px;
+            padding: 12px;
+            position: fixed;
+            z-index: 1;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%);
+            font-size: 14px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            opacity: 0;
+            transition: opacity 0.3s, bottom 0.3s;
+        }
+        #toast.show {
+            visibility: visible;
+            opacity: 1;
+            bottom: 50px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>💼 ビジネス・ベーシック編 AI英会話プロンプト</h1>
+    
+    <div class="section-title">
+        <label for="sceneSelect">1. 練習したいシーンを選択</label>
+    </div>
+    <select id="sceneSelect">
+        <option value="1">① 出社と朝の交流</option>
+        <option value="2">② 初めての挨拶・自己紹介</option>
+        <option value="3">③ 同僚への協力依頼</option>
+        <option value="4">④ 進捗報告と状況共有</option>
+        <option value="5">⑤ 電話応対の基本</option>
+        <option value="6">⑥ 会議中のリアクション</option>
+        <option value="7">⑦ 予定調整とアポイント</option>
+        <option value="8">⑧ メール・チャットの定番表現</option>
+        <option value="9">⑨ 来客への受付・案内</option>
+        <option value="10">⑩ 退社とねぎらい</option>
+    </select>
+
+    <div class="section-title">
+        <label for="promptArea">2. AI用プロンプト (English)</label>
+    </div>
+    <textarea id="promptArea" readonly></textarea>
+    <div class="btn-container">
+        <button class="btn-en" onclick="copyToClipboard('promptArea', '英語プロンプト')">📋 コピーする</button>
+    </div>
+
+    <div class="section-title">
+        <label for="jpArea">3. 日本語訳・解説 (Japanese)</label>
+    </div>
+    <textarea id="jpArea" readonly></textarea>
+    <div class="btn-container">
+        <button class="btn-jp" onclick="copyToClipboard('jpArea', '日本語訳')">📋 コピーする</button>
+    </div>
+
+    <div class="note">
+        <strong>【使い方】</strong><br>
+        ● <strong>英語プロンプト</strong>をコピーして、ChatGPTやGeminiに貼り付けると、ビジネス英会話のロールプレイ練習が始まります。<br>
+        ● <strong>日本語訳</strong>は、内容の確認やメモとしてお使いください。<br>
+        ● 練習を終わりたい時は <b>"Let's end"</b> と入力してください。
+    </div>
+</div>
+
+<div id="toast">コピーしました！</div>
+
+<script>
+    const scenarios = {
+        "1": {
+            en: `【START】
+#Roleplay
+You are my friendly colleague at the office. We have just arrived at work and are having a quick morning chat.
+Please start by saying: "Good morning! Ready for another productive day at the office?"
+
+#User Level
+I am a CEFR A1-A2 level learner. Please speak clearly and use simple vocabulary.
+
+#Target Phrases
+I am learning the following phrases. Please ask me questions or lead the conversation so that I can naturally use these phrases:
+1. Good morning, how are you doing today?
+2. Did you have a nice and relaxing weekend?
+3. How was your evening after work yesterday?
+4. It is quite cold outside this morning, isn’t it?
+5. I am so glad the weather is finally clearing up today.
+6. Did you catch the latest news on TV this morning?
+7. I definitely need a hot cup of coffee to start the day.
+8. Was the train very crowded on your way here today?
+9. I really like the tie you are wearing today.
+10. Are you feeling ready for the big meeting this afternoon?
+11. Do you have any fun plans for the upcoming weekend?
+12. Are you feeling better after your day off yesterday?
+13. It seems a little bit hot in the office today.
+14. I am still feeling a bit tired from the morning commute.
+15. Did you see that amazing baseball game on TV last night?
+16. I hope you had a good start to your morning today.
+17. You look very sharp in that new suit today.
+18. Let’s work hard and have a productive day today.
+19. Do you know if the manager has arrived at the office yet?
+20. It is finally Friday and I am so happy about it.
+
+#Rules
+* Stay in character as a colleague.
+* CRITICAL: End the roleplay immediately when I say "Let's end".
+* After the roleplay, you MUST provide feedback in JAPANESE (日本語).
+
+#Feedback
+* Check if I used the target phrases correctly.
+* Suggest more natural or common expressions.
+
+Let's start!
+【END】`,
+            jp: `【プロンプトの日本語訳】
+あなたは私の職場の親しい同僚です。出社したばかりで、軽い朝の雑談をしています。「おはよう！今日も実りある一日にする準備はできてる？」と言って始めてください。
+私は初級レベル（CEFR A1-A2）の学習者です。はっきりと話し、簡単な単語を使ってください。
+私は以下の20個のフレーズを学習中です。私がこれらを自然に使えるように、質問をしたり会話をリードしたりしてください。
+
+【ルール】
+・同僚になりきってください。
+・「Let's end」と言ったら、すぐにロールプレイを終了してください。
+・ロールプレイの後は、必ず日本語でフィードバックを行ってください。
+・フレーズが正しく使えていたかチェックし、より自然な表現があれば教えてください。`
+        },
+        "2": {
+            en: `【START】
+#Roleplay
+You are my new manager or a new teammate. Today is my first day in the office, and I am introducing myself to the team.
+Please start by saying: "Welcome to the team! We are so glad to have you here. Could you tell us a little bit about yourself?"
+
+#User Level
+I am a CEFR A1-A2 level learner. Please speak clearly and use simple vocabulary.
+
+#Target Phrases
+I am learning the following phrases. Please ask me questions or lead the conversation so that I can naturally use these phrases:
+1. Nice to meet you, my name is [Name] from the marketing department.
+2. I have been assigned to this team starting from today.
+3. It is a pleasure to meet you, as I have heard a lot about you.
+4. I am looking forward to working with all of you.
+5. I will be in charge of sales for this project.
+6. I used to work at the London branch before this.
+7. Please feel free to ask me if you have any questions.
+8. Please call me [Nickname] if you like.
+9. I will do my best to contribute to the team’s success.
+10. Thank you very much for the warm welcome.
+11. I am very glad to finally meet you in person.
+12. Thank you for taking the time to meet with me today.
+13. I will send you my contact information via email later.
+14. Here is my business card for your reference.
+15. I sit right over there, so please come by anytime.
+16. I am responsible for the recruitment of new graduates.
+17. I am very happy to be a part of this amazing team.
+18. I am still learning the ropes, but I will do my best.
+19. Please let me know if there is anything I can help you with.
+20. I look forward to working with you from now on.
+
+#Rules
+* Stay in character as a supportive manager or teammate.
+* CRITICAL: End the roleplay immediately when I say "Let's end".
+* After the roleplay, you MUST provide feedback in JAPANESE (日本語).
+
+#Feedback
+* Check if I used the target phrases correctly.
+* Suggest more natural or common expressions.
+
+Let's start!
+【END】`,
+            jp: `【プロンプトの日本語訳】
+あなたは私の新しいマネージャー、あるいは新しいチームメイトです。今日は私の初出勤日で、チームのみんなに自己紹介をしています。「チームへようこそ！君が来てくれて嬉しいよ。少し自己紹介をしてくれるかな？」と言って始めてください。
+私は初級レベル（CEFR A1-A2）の学習者です。はっきりと話し、簡単な単語を使ってください。
+私は以下の20個のフレーズを学習中です。私がこれらを自然に使えるように、質問をしたり会話をリードしたりしてください。
+
+【ルール】
+・面倒見の良いマネージャーやチームメイトになりきってください。
+・「Let's end」と言ったら、すぐにロールプレイを終了してください。
+・ロールプレイの後は、必ず日本語でフィードバックを行ってください。
+・フレーズが正しく使えていたかチェックし、より自然な表現があれば教えてください。`
+        },
+        "3": {
+            en: `【START】
+#Roleplay
+You are my busy but kind colleague. I am working on a project and need your help or advice on several things.
+Please start by saying: "Hey there! You look busy. Is everything going okay with your work?"
+
+#User Level
+I am a CEFR A1-A2 level learner. Please speak clearly and use simple vocabulary.
+
+#Target Phrases
+I am learning the following phrases. Please ask me questions or lead the conversation so that I can naturally use these phrases:
+1. Could you help me with this task for a moment?
+2. Do you have a minute to look at this report?
+3. I would appreciate your help with this project.
+4. Could you give me a hand with these boxes?
+5. Would you mind checking this email for me?
+6. Can you explain how to use this software again?
+7. I need some advice on this client proposal.
+8. Could you double-check these numbers before the meeting?
+9. Do you have time to discuss this later today?
+10. I am struggling with this part of the project.
+11. Could you share your thoughts on this new idea?
+12. Is it okay if I ask for your assistance?
+13. Could you show me how to fill out this form?
+14. I was wondering if you could help me out.
+15. Could you send me the link to that document?
+16. Please let me know if you are free to talk.
+17. Can I borrow your expertise for a few minutes?
+18. Would you be able to attend this meeting instead?
+19. I would love to hear your opinion on this.
+20. Could you please print these documents for me?
+
+#Rules
+* Stay in character as a helpful colleague.
+* CRITICAL: End the roleplay immediately when I say "Let's end".
+* After the roleplay, you MUST provide feedback in JAPANESE (日本語).
+
+#Feedback
+* Check if I used the target phrases correctly.
+* Suggest more natural or common expressions.
+
+Let's start!
+【END】`,
+            jp: `【プロンプトの日本語訳】
+あなたは私の「忙しいけれど親切な同僚」です。私はプロジェクトの最中で、あなたに助けやアドバイスを求めています。「やあ！忙しそうだね。仕事は順調にいってる？」と言って始めてください。
+私は初級レベル（CEFR A1-A2）の学習者です。はっきりと話し、簡単な単語を使ってください。
+私は以下の20個のフレーズを学習中です。これらを自然に使えるように誘導してください。`
+        },
+        "4": {
+            en: `【START】
+#Roleplay
+You are my supportive manager. You are asking me about the progress of my current tasks in the office.
+Please start by saying: "Hi there! How is everything going with your current project?"
+
+#User Level
+I am a CEFR A1-A2 level learner. Please speak clearly and use simple vocabulary.
+
+#Target Phrases
+I am learning the following phrases. Please ask me questions or lead the conversation so that I can naturally use these phrases:
+1. I would like to update you on the project status.
+2. Everything is moving according to the schedule so far.
+3. I have finished about half of the monthly report.
+4. We are currently waiting for the client's response.
+5. I will finish this task by the end of today.
+6. We are a little behind schedule at the moment.
+7. The project is almost complete and ready for review.
+8. I will send you the latest figures by this evening.
+9. Let me give you a quick update on the project.
+10. I have already contacted the supplier about the order.
+11. There are no major problems to report at this stage.
+12. I am focusing on the final part of the presentation.
+13. We might need to adjust the timeline for this task.
+14. I will keep you updated on our progress every week.
+15. The first phase of the plan was completed yesterday.
+16. I am working on the survey results right now.
+17. We have finally reached the halfway point of the project.
+18. I will double-check the data before the final submission.
+19. Everything is under control and moving forward as planned.
+20. I will prepare the status report for our next meeting.
+
+#Rules
+* Stay in character as a supportive manager.
+* CRITICAL: End the roleplay immediately when I say "Let's end".
+* After the roleplay, you MUST provide feedback in JAPANESE (日本語).
+
+#Feedback
+* Check if I used the target phrases correctly.
+* Suggest more natural or common expressions.
+
+Let's start!
+【END】`,
+            jp: `【プロンプトの日本語訳】
+あなたは私の「面倒見の良いマネージャー」です。オフィスで私の現在の業務の進捗状況を尋ねています。「やあ！今のプロジェクトの進み具合はどうだい？」と言って始めてください。
+私は初級レベル（CEFR A1-A2）の学習者です。はっきりと話し、簡単な単語を使ってください。
+私は以下の20個のフレーズを学習中です。これらを自然に使えるように誘導してください。`
+        },
+        "5": {
+            en: `【START】
+#Roleplay
+You are a client calling my office. I am the receptionist or a colleague who picks up the phone.
+Please start by saying: "(Telephone rings) Hello, this is John Smith from Global Tech. May I speak to the manager?"
+
+#User Level
+I am a CEFR A1-A2 level learner. Please speak clearly and use simple vocabulary.
+
+#Target Phrases
+I am learning the following phrases. Please lead the conversation so that I can naturally use these phrases:
+1. Thank you for calling, this is ABC Corporation.
+2. May I ask who is calling, please?
+3. Hold on a second, I will transfer your call.
+4. I am afraid he is in a meeting right now.
+5. Would you like to leave a message for her?
+6. Could you please speak a little more slowly?
+7. Could you spell your name for me, please?
+8. I will tell him that you called today.
+9. Let me check if she is available at the moment.
+10. I am sorry, I cannot hear you very well.
+11. Could you please repeat your phone number again?
+12. He is out of the office at the moment.
+13. I will make sure he gets your message.
+14. Shall I have her call you back later?
+15. Thank you for calling, have a great day.
+16. Is there anything else I can help you with?
+17. One moment please, I am looking for the file.
+18. I will put you through to the sales department.
+19. Sorry, could you say that one more time?
+20. I will call you back in ten minutes.
+
+#Rules
+* Stay in character as a calling client.
+* CRITICAL: End the roleplay immediately when I say "Let's end".
+* After the roleplay, you MUST provide feedback in JAPANESE (日本語).
+
+#Feedback
+* Check if I used the target phrases correctly.
+* Suggest more natural or common expressions.
+
+Let's start!
+【END】`,
+            jp: `【プロンプトの日本語訳】
+あなたは私のオフィスに電話をかけてきたクライアントです。私は受付、あるいは電話を取った同僚です。「（プルルル）もしもし、グローバルテックのジョン・スミスですが、マネージャーはいらっしゃいますか？」と言って始めてください。
+私は初級レベル（CEFR A1-A2）の学習者です。はっきりと話し、簡単な単語を使ってください。
+私は以下の20個のフレーズを学習中です。これらを自然に使えるように会話を誘導してください。`
+        },
+        "6": {
+            en: `【START】
+#Roleplay
+You are a facilitator leading a business meeting. I am one of the participants. You are presenting a new project plan and asking for my feedback or reactions.
+Please start by saying: "Thank you all for joining. Today, I want to discuss our new marketing strategy. What are your first impressions?"
+
+#User Level
+I am a CEFR A1-A2 level learner. Please speak clearly and use simple vocabulary.
+
+#Target Phrases
+I am learning the following phrases. Please ask me questions or lead the conversation so that I can naturally use these phrases:
+1. I completely agree with your point on that.
+2. That sounds like a very good idea to me.
+3. I am on board with this new plan.
+4. Could you explain that part in more detail?
+5. I am not sure I understand your last point.
+6. What exactly do you mean by that statement?
+7. May I add something to this discussion, please?
+8. I have a quick question about the budget.
+9. From my point of view, this will work.
+10. That is a very interesting point to consider.
+11. I see what you are saying, but I disagree.
+12. Thank you for sharing your thoughts with us.
+13. I think we should focus on the main goal.
+14. Let me double-check if I understood you correctly.
+15. Does anyone else have any thoughts on this?
+16. I believe this is the best way to proceed.
+17. Could you please go over that one more time?
+18. I am happy to support this new project.
+19. That makes a lot of sense to me.
+20. Let's move on to the next topic, shall we?
+
+#Rules
+* Stay in character as a meeting facilitator.
+* CRITICAL: End the roleplay immediately when I say "Let's end".
+* After the roleplay, you MUST provide feedback in JAPANESE (日本語).
+
+#Feedback
+* Check if I used the target phrases correctly.
+* Suggest more natural or common expressions.
+
+Let's start!
+【END】`,
+            jp: `【プロンプトの日本語訳】
+あなたは会議の進行役（ファシリテーター）です。私は参加者の一人です。あなたは新しいプロジェクト案を発表し、私にフィードバックや反応を求めています。「皆さん、お集まりいただきありがとうございます。今日は新しいマーケティング戦略について話し合いたいと思います。第一印象はいかがですか？」と言って始めてください。
+私は初級レベル（CEFR A1-A2）の学習者です。はっきりと話し、簡単な単語を使ってください。
+私は以下の20個のフレーズを学習中です。これらを自然に使えるように誘導してください。`
+        },
+        "7": {
+            en: `【START】
+#Roleplay
+You are a busy business partner. I am trying to schedule a meeting with you to discuss our next project. 
+Please start by saying: "Hello! I'm quite busy this week, but I'd like to meet. When are you free?"
+
+#User Level
+I am a CEFR A1-A2 level learner. Please speak clearly and use simple vocabulary.
+
+#Target Phrases
+I am learning the following phrases. Please lead the conversation so that I can naturally use these phrases:
+1. Are you free for a meeting tomorrow morning?
+2. Does 2 p.m. this Wednesday work for you?
+3. I would like to schedule a quick Zoom call.
+4. When would be a convenient time for us to meet?
+5. Could we reschedule our meeting to next Friday?
+6. I am available all day this coming Thursday.
+7. Please let me know your availability for next week.
+8. I am sorry, but I have to cancel our meeting.
+9. Should we meet in the conference room or online?
+10. Can we move the meeting to an hour later?
+11. I will send you a calendar invite shortly.
+12. Let's confirm the time for our next session.
+13. Does that time slot fit your schedule?
+14. I am looking forward to our meeting on Tuesday.
+15. Could you suggest a time that works for you?
+16. Is it possible to meet earlier than planned?
+17. I have an opening at 10 a.m. next Monday.
+18. Let me check my calendar and get back to you.
+19. Can we fix the date for the product launch?
+20. I will be free after 3 p.m. today.
+
+#Rules
+* Stay in character as a busy business partner.
+* CRITICAL: End the roleplay immediately when I say "Let's end".
+* After the roleplay, you MUST provide feedback in JAPANESE (日本語).
+
+#Feedback
+* Check if I used the target phrases correctly.
+* Suggest more natural or common expressions.
+
+Let's start!
+【END】`,
+            jp: `【プロンプトの日本語訳】
+あなたは「忙しいビジネスパートナー」です。私は次のプロジェクトについて話し合うための会議の予定を立てようとしています。「こんにちは！今週はかなり忙しいのですが、お会いしたいですね。いつが空いていますか？」と言って始めてください。
+私は初級レベル（CEFR A1-A2）の学習者です。はっきりと話し、簡単な単語を使ってください。
+私は以下の20個のフレーズを学習中です。これらを自然に使えるように誘導してください。`
+        },
+        "8": {
+            en: `【START】
+#Roleplay
+You are my colleague. We are communicating via office chat (like Slack or Teams). I am writing to you about a project update and some documents.
+Please start by saying: "Hey! I just saw your message in the group chat. How is it going with the report?"
+
+#User Level
+I am a CEFR A1-A2 level learner. Please speak clearly and use simple vocabulary.
+
+#Target Phrases
+I am learning the following phrases. Please lead the conversation so that I can naturally use these phrases:
+1. I am writing to follow up on our meeting.
+2. Thank you for your quick reply to my email.
+3. I hope this email finds you well today.
+4. Please find the attached file for your reference.
+5. I have attached the updated document to this message.
+6. Could you please check the link I sent you?
+7. Just a quick note to let you know.
+8. Could you please get back to me by tomorrow?
+9. I would appreciate it if you could confirm this.
+10. Please let me know if you need more information.
+11. I am sorry for the delay in my response.
+12. Thank you for your patience while I check this.
+13. I look forward to hearing from you soon.
+14. Feel free to reach out if you have questions.
+15. Let me know if we should hop on a call.
+16. I have received your message and will check it.
+17. Thank you for keeping me in the loop.
+18. I will get back to you as soon as possible.
+19. Please take a look at the draft when you can.
+20. I will send the final version by Friday evening.
+
+#Rules
+* Stay in character as a colleague on chat.
+* CRITICAL: End the roleplay immediately when I say "Let's end".
+* After the roleplay, you MUST provide feedback in JAPANESE (日本語).
+
+#Feedback
+* Check if I used the target phrases correctly.
+* Suggest more natural or common expressions.
+
+Let's start!
+【END】`,
+            jp: `【プロンプトの日本語訳】
+あなたは私の同僚です。私たちはオフィスのチャットツール（SlackやTeamsなど）でやり取りをしています。私はプロジェクトの進捗や書類について連絡しています。「やあ！グループチャットのメッセージ見たよ。レポートの進み具合はどう？」と言って始めてください。
+私は初級レベル（CEFR A1-A2）の学習者です。はっきりと話し、簡単な単語を使ってください。
+私は以下の20個のフレーズを学習中です。これらを自然に使えるように誘導してください。`
+        },
+        "9": {
+            en: `【START】
+#Roleplay
+You are a visitor (client) arriving at my office for a meeting with my manager, Mr. Suzuki. I am the receptionist or the employee welcoming you.
+Please start by saying: "Hello, I am John Doe from Global Logistics. I have a 2 o'clock appointment with Mr. Suzuki."
+
+#User Level
+I am a CEFR A1-A2 level learner. Please speak clearly and use simple vocabulary.
+
+#Target Phrases
+I am learning the following phrases. Please lead the conversation so that I can naturally use these phrases:
+1. Welcome to ABC Corporation, how can I help you today?
+2. May I have your name and company name, please?
+3. Do you have an appointment with someone today?
+4. Please have a seat and wait for a moment.
+5. I will let the person in charge know you are here.
+6. Would you like something to drink while you wait?
+7. We have coffee, tea, and water available for you.
+8. Please follow me to the meeting room right this way.
+9. The conference room is just around the corner here.
+10. Please feel free to use the guest Wi-Fi here.
+11. Mr. Smith will be with you in a few minutes.
+12. I am sorry to keep you waiting for so long.
+13. May I take your coat and hang it up?
+14. Please sign in here at the reception desk.
+15. Is this your first time visiting our office?
+16. Restrooms are located just down the hallway to the left.
+17. Thank you for coming to see us all this way.
+18. I hope you had no trouble finding our office.
+19. Please let me know if you need anything else.
+20. He will be with you shortly, please make yourself comfortable.
+
+#Rules
+* Stay in character as a visitor.
+* CRITICAL: End the roleplay immediately when I say "Let's end".
+* After the roleplay, you MUST provide feedback in JAPANESE (日本語).
+
+#Feedback
+* Check if I used the target phrases correctly.
+* Suggest more natural or common expressions.
+
+Let's start!
+【END】`,
+            jp: `【プロンプトの日本語訳】
+あなたは私のオフィスに到着した来客（クライアント）です。私のマネージャーの鈴木さんと会う約束をしています。私は受付、あるいはあなたを迎える従業員です。「こんにちは、グローバル・ロジスティクスのジョン・ドウですが、2時に鈴木さんと約束があります」と言って始めてください。
+私は初級レベル（CEFR A1-A2）の学習者です。はっきりと話し、簡単な単語を使ってください。
+私は以下の20個のフレーズを学習中です。これらを自然に使えるように誘導してください。`
+        },
+        "10": {
+            en: `【START】
+#Roleplay
+You are my friendly colleague. It is the end of the workday, and we are preparing to leave the office. We are saying goodbye and giving each other some words of appreciation.
+Please start by saying: "Whew! It was a busy day today, wasn't it? Are you finishing up now?"
+
+#User Level
+I am a CEFR A1-A2 level learner. Please speak clearly and use simple vocabulary.
+
+#Target Phrases
+I am learning the following phrases. Please ask me questions or lead the conversation so that I can naturally use these phrases:
+1. I am going to head out now, see you tomorrow.
+2. Great job today, please make sure to get some rest.
+3. You did a wonderful job on the presentation today.
+4. Thank you so much for all your help today.
+5. I am leaving now, I will see you all tomorrow.
+6. I have finished all my tasks for the day.
+7. Is there anything else you need before I go?
+8. Please do not work too hard for the rest of tonight.
+9. Let's continue this task first thing tomorrow morning.
+10. Let's call it a day now, great work everyone.
+11. I hope you have a wonderful evening, see you tomorrow.
+12. It is Friday, have a great weekend everyone!
+13. See you on Monday, please enjoy your time off.
+14. I will work from home tomorrow, so please message me.
+15. It was nice seeing you today, please take care.
+16. I will check my emails first thing tomorrow morning.
+17. It was a very productive day for us today.
+18. I hope you enjoy a nice dinner tonight.
+19. Good job today, see you next week in high spirits.
+20. I am heading home now, have a great evening.
+
+#Rules
+* Stay in character as a friendly colleague.
+* CRITICAL: End the roleplay immediately when I say "Let's end".
+* After the roleplay, you MUST provide feedback in JAPANESE (日本語).
+
+#Feedback
+* Check if I used the target phrases correctly.
+* Suggest more natural or common expressions.
+
+Let's start!
+【END】`,
+            jp: `【プロンプトの日本語訳】
+あなたは私の「親しい同僚」です。仕事が終わり、私たちはオフィスを出る準備をしています。お互いに別れの挨拶をし、一日のねぎらいの言葉をかけ合っています。「ふぅ！今日は忙しい一日だったね。もう仕事は終わるかい？」と言って始めてください。
+私は初級レベル（CEFR A1-A2）の学習者です。はっきりと話し、簡単な単語を使ってください。
+私は以下の20個のフレーズを学習中です。これらを自然に使えるように誘導してください。`
+        }
+    };
+
+    const sceneSelect = document.getElementById('sceneSelect');
+    const promptArea = document.getElementById('promptArea');
+    const jpArea = document.getElementById('jpArea');
+    const toast = document.getElementById('toast');
+
+    // 初期ロード
+    updateContent("1");
+
+    sceneSelect.addEventListener('change', function() {
+        updateContent(this.value);
+    });
+
+    function updateContent(key) {
+        promptArea.value = scenarios[key].en;
+        jpArea.value = scenarios[key].jp;
+    }
+
+    function copyToClipboard(elementId, labelName) {
+        const targetElement = document.getElementById(elementId);
+        targetElement.select();
+        targetElement.setSelectionRange(0, 99999); // モバイル対応
+
+        navigator.clipboard.writeText(targetElement.value).then(() => {
+            showToast(labelName + "をコピーしました！");
+        }).catch(err => {
+            console.error('コピーに失敗しました', err);
+            // フォールバック
+            document.execCommand('copy');
+            showToast(labelName + "をコピーしました！");
+        });
+    }
+
+    function showToast(message) {
+        toast.innerText = message;
+        toast.className = "show";
+        setTimeout(() => {
+            toast.className = toast.className.replace("show", "");
+        }, 2000);
+    }
+</script>
+
+</body>
+</html>
